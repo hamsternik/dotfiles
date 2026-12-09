@@ -486,7 +486,8 @@ Operate on selected region or whole buffer."
   ;; keys in `project-prefix-map' so that `C-x p <key>' works in a project too.
   :bind (("C-x p ;" . project-async-shell-command)
          :map project-prefix-map
-         ("y" . ghostel-project))
+         ("y" . ghostel-project)
+         ("a" . agent-shell-anthropic-start-claude-code))
   :custom
   (project-switch-commands
    '((project-find-file "Find file" ?f)
