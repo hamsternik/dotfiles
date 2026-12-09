@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Emacs daemon at login, from the `emacs-app' cask (GUI build, can open GUI frames).
+  Installed by `make install-emacs-daemon' as ~/Library/LaunchAgents/org.gnu.emacs.daemon.plist.
+  Open a frame:  emacsclient -c -n
+  Restart:       launchctl kickstart -k gui/$(id -u)/org.gnu.emacs.daemon
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.gnu.emacs.daemon</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Applications/Emacs.app/Contents/MacOS/Emacs</string>
+        <!-- Foreground daemon: the plain daemon flag forks and exits, and launchd would think Emacs stopped. -->
+        <string>--fg-daemon</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <!-- Restart after a crash, but not after a clean `kill-emacs' (exit code 0). -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <!-- Not throttled as a background job: the daemon serves interactive frames. -->
+    <key>ProcessType</key>
+    <string>Interactive</string>
+    <key>StandardOutPath</key>
+    <string>/tmp/org.gnu.emacs.daemon.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/org.gnu.emacs.daemon.err.log</string>
+</dict>
+</plist>

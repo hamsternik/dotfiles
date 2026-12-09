@@ -112,6 +112,20 @@ uninstall-emacs-conf:
 	rm -f $(EMACS_DEST)/init.el
 	rm -f $(EMACS_DEST)/custom.init.el
 
+# Emacs daemon at login via launchd; the plist file name must match its Label.
+EMACS_DAEMON_LABEL := org.gnu.emacs.daemon
+EMACS_DAEMON_PLIST := $(HOME)/Library/LaunchAgents/$(EMACS_DAEMON_LABEL).plist
+install-emacs-daemon: uninstall-emacs-daemon
+	@echo "\nInstalling Emacs daemon LaunchAgent 🚀"
+	mkdir -p $(HOME)/Library/LaunchAgents
+	ln -s -f $(EMACS_SOURCE)/LaunchAgent.macos.plist $(EMACS_DAEMON_PLIST)
+	launchctl bootstrap gui/$$(id -u) $(EMACS_DAEMON_PLIST)
+
+# WARNING: stops the running daemon and every buffer in it (agent-shell sessions too).
+uninstall-emacs-daemon:
+	launchctl bootout gui/$$(id -u)/$(EMACS_DAEMON_LABEL) 2>/dev/null || true
+	rm -f $(EMACS_DAEMON_PLIST)
+
 # https://github.com/johnste/finicky
 # A macOS app for customizing which browser to start
 
