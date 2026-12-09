@@ -126,6 +126,22 @@ uninstall-emacs-daemon:
 	launchctl bootout gui/$$(id -u)/$(EMACS_DAEMON_LABEL) 2>/dev/null || true
 	rm -f $(EMACS_DAEMON_PLIST)
 
+# Spotlight/Dock frontend for the daemon, compiled from AppleScript (an app bundle, not a symlink).
+EMACS_CLIENT_APP := /Applications/Emacs Client.app
+install-emacs-client-app: uninstall-emacs-client-app
+	@echo "\nInstalling Emacs Client.app 🚀"
+	osacompile -o "$(EMACS_CLIENT_APP)" $(EMACS_SOURCE)/EmacsClient.applescript
+	@# The script has an `open' handler, so osacompile makes a droplet; its icon is droplet.icns.
+	cp $(EMACS_APP)/Contents/Resources/Emacs.icns "$(EMACS_CLIENT_APP)/Contents/Resources/droplet.icns"
+	@# Without CFBundleIconName, macOS uses the .icns file instead of the default icon in Assets.car.
+	/usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$(EMACS_CLIENT_APP)/Contents/Info.plist"
+	@# The edits above break the ad-hoc signature from osacompile; sign the bundle again.
+	codesign --force --sign - "$(EMACS_CLIENT_APP)"
+	touch "$(EMACS_CLIENT_APP)"
+
+uninstall-emacs-client-app:
+	rm -rf "$(EMACS_CLIENT_APP)"
+
 # https://github.com/johnste/finicky
 # A macOS app for customizing which browser to start
 
