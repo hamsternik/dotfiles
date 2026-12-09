@@ -29,10 +29,6 @@ brew "coreutils"
 # Better to install Docker Desktop, see https://www.docker.com/products/docker-desktop
 #brew "docker"
 
-# GNU Emacs text editor
-## https://formulae.brew.sh/formula/emacs#default
-brew "emacs"
-
 # Simple, fast and user-friendly alternative to find
 # *emacs*: improves file indexing performance for some commands
 brew "fd"
