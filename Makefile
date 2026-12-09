@@ -83,7 +83,18 @@ EMACS_SOURCE := $(CURDIR)/configs/emacs
 EMACS_DEST := $(HOME)/.config/emacs
 # Emacs only reads $(EMACS_DEST) when none of these exist; an empty ~/.emacs.d is enough to shadow it.
 EMACS_LEGACY_PATHS := $(HOME)/.emacs $(HOME)/.emacs.el $(HOME)/.emacs.d
+# GUI Emacs from the `emacs-app' cask; its binaries go on PATH via /usr/local/bin (needs sudo).
+EMACS_APP := /Applications/Emacs.app
+EMACS_BIN_DEST := /usr/local/bin
 install-emacs-conf: uninstall-emacs-conf
+	@if [ ! -d "$(EMACS_APP)" ]; then \
+		echo "\nWARNING: $(EMACS_APP) not found, skip emacs and emacsclient symlinks."; \
+		echo "Install it with: brew install --cask emacs-app ⚠️"; \
+	else \
+		echo "\nLinking emacs and emacsclient from $(EMACS_APP) into $(EMACS_BIN_DEST) 🚀"; \
+		sudo ln -s -f $(EMACS_APP)/Contents/MacOS/Emacs $(EMACS_BIN_DEST)/emacs; \
+		sudo ln -s -f $(EMACS_APP)/Contents/MacOS/bin/emacsclient $(EMACS_BIN_DEST)/emacsclient; \
+	fi
 	@echo "\nInstalling Emacs configuration 🚀"
 	mkdir -p $(EMACS_DEST)
 	ln -s -f $(EMACS_SOURCE)/early-init.el $(EMACS_DEST)/early-init.el
