@@ -615,7 +615,9 @@ Operate on selected region or whole buffer."
           (agent-shell-anthropic-make-authentication :login t))
     ;; The agent process starts with a minimal environment; pass the Emacs one (PATH, HOME).
     (setq agent-shell-anthropic-claude-environment
-          (agent-shell-make-environment-variables :inherit-env t)))
+          (agent-shell-make-environment-variables :inherit-env t))
+    ;; On resume, replay the entire conversation (`session/load'), not an empty buffer.
+    (setq agent-shell-session-restore-verbosity 'full))
 
 ;;; MODE-LINE
 ;; https://github.com/dbordak/telephone-line
