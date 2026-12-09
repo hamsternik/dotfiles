@@ -472,7 +472,8 @@ Operate on selected region or whole buffer."
      (project-find-dir "Find directory" ?d)
      ;;     (project-eshell "Eshell" ?s)
      ;; FIXME: does not work in opened project as =C-x p y= for unknown reason.
-     (ghostel-project "Ghostel" ?y))))
+     (ghostel-project "Ghostel" ?y)
+     (agent-shell-anthropic-start-claude-code "Start Claude Code" ?a))))
 
 (use-package xref
   :ensure nil
