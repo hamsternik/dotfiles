@@ -579,6 +579,24 @@ Operate on selected region or whole buffer."
 ;; but with `:lisp-dir "lisp"` the actual file is at lisp/ghostel.el. The autoloads and pkg descriptor were generated at the root, do 'describe-package'
 ;; does not know to look in 'lisp/' dir. It's a known limitation of 'package-vc' and ':lisp-dir'.
 
+;;; AGENT-SHELL
+;; https://github.com/xenodium/agent-shell
+;; Drive Claude Code from Emacs through the Agent Client Protocol (ACP).
+;; Needs the `claude-agent-acp' adapter on PATH (npm package @agentclientprotocol/claude-agent-acp).
+;; `acp' and `shell-maker' are installed from MELPA as dependencies.
+;; NOTE: `agent-shell-mode' derives from `comint-mode', not `shell-mode', so the corfu hooks
+;; do not enable corfu there. Keep it that way: agent-shell has its own `@' and `/' completion.
+(use-package agent-shell
+    :ensure t
+    :bind ("C-c a" . agent-shell-anthropic-start-claude-code)
+    :config
+    ;; Use the subscription login of the `claude' CLI (the package default, set explicitly).
+    (setq agent-shell-anthropic-authentication
+          (agent-shell-anthropic-make-authentication :login t))
+    ;; The agent process starts with a minimal environment; pass the Emacs one (PATH, HOME).
+    (setq agent-shell-anthropic-claude-environment
+          (agent-shell-make-environment-variables :inherit-env t)))
+
 ;;; MODE-LINE
 ;; https://github.com/dbordak/telephone-line
 (use-package telephone-line
