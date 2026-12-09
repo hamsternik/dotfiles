@@ -188,7 +188,8 @@
   (load custom-file)
 
   ;; disable all built-in panels in Emacs in GUI mode
-  (when (window-system)
+  ;; A daemon has no GUI frame at startup, so check `daemonp' too.
+  (when (or (window-system) (daemonp))
     (tool-bar-mode 0)
     (scroll-bar-mode 0)
     (menu-bar-mode 0))
@@ -205,7 +206,10 @@
     (bind-key "s-\\" #'split-window-right)
     (bind-key "s-|" #'split-window-below)
     (bind-key "s-{" 'hamsternik/windmove-left-or-up)
-    (bind-key "s-}" 'hamsternik/windmove-right-or-down))
+    (bind-key "s-}" 'hamsternik/windmove-right-or-down)
+    ;; In a daemon, Cmd-Q closes only this client's frames; the daemon keeps running.
+    (when (daemonp)
+      (bind-key "s-q" #'save-buffers-kill-terminal)))
 
   ;; macOS re-map all control keys
   (when (eq system-type 'darwin)
@@ -242,28 +246,42 @@
 
 ;; EMACS FACE FONT
 ;; Font platform-specific platform configuration
-(cond
- ;; macOS: use preferred fonts: Fira Code, Iosevka, Roboto Mono
- ((eq system-type 'darwin)
-  (setq mac-allow-anti-aliasing t)
-  ;; Use only installed fonts: the first one becomes the default face,
-  ;; the rest are Latin fallbacks. Missing fonts are skipped, not errors.
-  (let ((fonts (seq-filter (lambda (name) (find-font (font-spec :name name)))
-                           '("Roboto Mono" "Fira Code" "Iosevka"))))
-    (when fonts
-      (set-face-attribute 'default nil :font (car fonts))
-      ;; Fontsets only exist with a window system; skip in `emacs --batch'.
-      (when (fboundp 'set-fontset-font)
-        (dolist (name (cdr fonts))
-          (set-fontset-font t 'latin name nil 'append))))))
- (t ;; on Windows/WSL/Linux: use Fira Code, and fallback to monospace 
-  (if (find-font (font-spec :name "Fira Code"))
-      (set-face-attribute 'default nil :font "Fira Code-14")
-    (set-face-attribute 'default nil :font "monospace-14"))))
+(defun hn/setup-fonts ()
+    "Set the default face font, its Latin fallbacks, weight and height."
+    (cond
+     ;; macOS: use preferred fonts: Fira Code, Iosevka, Roboto Mono
+     ((eq system-type 'darwin)
+      (setq mac-allow-anti-aliasing t)
+      ;; Use only installed fonts: the first one becomes the default face,
+      ;; the rest are Latin fallbacks. Missing fonts are skipped, not errors.
+      (let ((fonts (seq-filter (lambda (name) (find-font (font-spec :name name)))
+                               '("Roboto Mono" "Fira Code" "Iosevka"))))
+        (when fonts
+          (set-face-attribute 'default nil :font (car fonts))
+          ;; Fontsets only exist with a window system; skip in `emacs --batch'.
+          (when (fboundp 'set-fontset-font)
+            (dolist (name (cdr fonts))
+              (set-fontset-font t 'latin name nil 'append))))))
+     (t ;; on Windows/WSL/Linux: use Fira Code, and fallback to monospace
+      (if (find-font (font-spec :name "Fira Code"))
+          (set-face-attribute 'default nil :font "Fira Code-14")
+        (set-face-attribute 'default nil :font "monospace-14"))))
+    (set-face-attribute 'default nil
+                        :weight 'light
+                        :height 140))
 
-(set-face-attribute 'default nil
-                    :weight 'light
-                    :height 140)
+(defun hn/setup-fonts-on-first-gui-frame ()
+    "Run `hn/setup-fonts' once, on the first GUI frame of a daemon."
+    ;; `find-font' sees no GUI fonts from a terminal frame; wait for a GUI one.
+    (when (display-graphic-p)
+        (hn/setup-fonts)
+        (remove-hook 'server-after-make-frame-hook #'hn/setup-fonts-on-first-gui-frame)))
+
+;; A daemon has no GUI frame at startup, so `find-font' finds nothing yet.
+(if (daemonp)
+    (add-hook 'server-after-make-frame-hook #'hn/setup-fonts-on-first-gui-frame)
+  (hn/setup-fonts))
+
 ;; buffer variable: line spacing, lives out of 'set-face-attribute
 (setq-default line-spacing 0.175)
 
@@ -563,7 +581,8 @@ Operate on selected region or whole buffer."
 ;; Make Emacs use the $PATH set up by the user's shell, e.g. macOS.
 (use-package exec-path-from-shell
   :ensure t
-  :if (memq window-system '(mac ns x))
+  ;; A daemon started by launchd has a minimal PATH, so load it there too.
+  :if (or (memq window-system '(mac ns x)) (daemonp))
   :config (exec-path-from-shell-initialize))
 
 ;; https://github.com/dakra/ghostel
