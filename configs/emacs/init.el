@@ -482,14 +482,17 @@ Operate on selected region or whole buffer."
 
 (use-package project
   :ensure nil
-  :bind ("C-x p ;" . project-async-shell-command)
+  ;; `project-switch-commands' only builds the `C-x p p' menu; bind the same
+  ;; keys in `project-prefix-map' so that `C-x p <key>' works in a project too.
+  :bind (("C-x p ;" . project-async-shell-command)
+         :map project-prefix-map
+         ("y" . ghostel-project))
   :custom
   (project-switch-commands
    '((project-find-file "Find file" ?f)
      (project-find-regexp "Find regexp" ?g)
      (project-find-dir "Find directory" ?d)
      ;;     (project-eshell "Eshell" ?s)
-     ;; FIXME: does not work in opened project as =C-x p y= for unknown reason.
      (ghostel-project "Ghostel" ?y)
      (agent-shell-anthropic-start-claude-code "Start Claude Code" ?a))))
 
