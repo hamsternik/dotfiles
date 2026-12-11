@@ -88,6 +88,9 @@ brew "openssl@1.1" # wget dependency
 # Command-line tool to generate, analyze, convert and manipulate colors
 brew "pastel"
 
+# AI agent toolkit, terminal coding agent (https://pi.dev/)
+brew "pi-coding-agent"
+
 # Pinentry for GPG on Mac. Also check out "pinentry" on brew.sh
 brew "pinentry-mac"
 
