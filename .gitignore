@@ -19,3 +19,6 @@ ab-results-README.*
 *~
 .vscode/*
 
+
+# Local AI-generated docs (one-shot plans, research, prompts). Only top-level files in .claude/docs/ are tracked.
+/.claude/docs/*/
