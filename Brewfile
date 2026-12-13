@@ -33,11 +33,17 @@ brew "coreutils"
 # *emacs*: improves file indexing performance for some commands
 brew "fd"
 
+# GNU find, locate, updatedb, and xargs (g-prefixed: gfind, gxargs)
+brew "findutils"
+
 # User-friendly command-line shell for UNIX-like operating systems
 brew "fish"
 
 # Plugin manager for the Fish shell
 brew "fisher"
+
+# GNU awk utility (gawk)
+brew "gawk"
 
 # GitHub command-line tool
 brew "gh"
@@ -48,8 +54,17 @@ brew "ghostscript"
 # A syntax-highlighting pager for git and diff output
 brew "git-delta"
 
+# GNU implementation of the famous stream editor (gsed)
+brew "gnu-sed"
+
+# GNU version of the tar archiving utility (gtar)
+brew "gnu-tar"
+
 # GNU Pretty Good Privacy (PGP) package. Formerly known as: gnupg2. See more on https://gnupg.org/
 brew "gnupg"
+
+# GNU Transport Layer Security (TLS) Library
+brew "gnutls"
 
 # GNU grep app
 brew "grep"
