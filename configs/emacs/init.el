@@ -486,8 +486,7 @@ Operate on selected region or whole buffer."
   ;; keys in `project-prefix-map' so that `C-x p <key>' works in a project too.
   :bind (("C-x p ;" . project-async-shell-command)
          :map project-prefix-map
-         ("y" . ghostel-project)
-         ("a" . agent-shell-anthropic-start-claude-code))
+         ("y" . ghostel-project))
   :custom
   (project-switch-commands
    '((project-find-file "Find file" ?f)
@@ -612,7 +611,9 @@ Operate on selected region or whole buffer."
 ;; do not enable corfu there. Keep it that way: agent-shell has its own `@' and `/' completion.
 (use-package agent-shell
     :ensure t
-    :bind ("C-c a" . agent-shell-anthropic-start-claude-code)
+    :bind (("C-c a" . agent-shell-anthropic-start-claude-code) ; global map
+           :map project-prefix-map
+           ("a" . agent-shell-anthropic-start-claude-code))
     :config
     ;; Use the subscription login of the `claude' CLI (the package default, set explicitly).
     (setq agent-shell-anthropic-authentication
