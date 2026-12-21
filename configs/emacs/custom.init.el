@@ -11,16 +11,17 @@
      default))
  '(inhibit-startup-screen t)
  '(package-selected-packages
-   '(auctex cape cmake-mode consult corfu denote diff-hl editorconfig
-            eglot eglot-inactive-regions exec-path-from-shell
-            expand-region faceup flycheck git-auto-commit-mode
-            gruber-darker-theme js2-mode json-mode kotlin-mode
-            latex-mode latex-unicode-math-mode lua-mode magit
-            marginalia markdown-mode markdown-ts-mode modus-themes
-            orderless org-transclusion pdf-tools prism
-            rainbow-delimiters swift-mode telephone-line timeout
-            transient typescript-mode use-package vertico web-mode
-            xterm-color))
+   '(agent-shell auctex cape cmake-mode consult corfu denote diff-hl
+                 editorconfig eglot eglot-inactive-regions
+                 exec-path-from-shell expand-region faceup flycheck
+                 git-auto-commit-mode gruber-darker-theme js2-mode
+                 json-mode kotlin-mode latex-mode
+                 latex-unicode-math-mode lua-mode magit marginalia
+                 markdown-mode markdown-ts-mode modus-themes orderless
+                 org-transclusion pdf-tools prism rainbow-delimiters
+                 swift-mode telephone-line timeout transient
+                 typescript-mode use-package vertico web-mode
+                 xterm-color))
  '(package-vc-selected-packages
    '((ghostel :url "https://github.com/dakra/ghostel" :lisp-dir "lisp")))
  '(safe-local-variable-directories '("/Users/hamsternik/Developer/@hamsternik/nnotes/"))
